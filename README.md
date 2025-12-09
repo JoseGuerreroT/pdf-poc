@@ -1,97 +1,217 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# 📄 PDF Viewer POC
 
-# Getting Started
+Prueba de concepto para visualización de archivos PDF (documentos LIR y CPM) en React Native usando la librería `react-native-pdf`.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 🎯 Objetivos del Spike
 
-## Step 1: Start Metro
+- ✅ Visualizar PDF embebido en la app, sin abrir navegadores o apps externas
+- ✅ Soportar carga desde URL y base64
+- ✅ Scroll vertical completo del documento
+- ✅ Zoom (pinch-to-zoom)
+- ✅ Navegación para retroceder fácilmente al punto de origen
+- ✅ Manejo de errores con fallback customizado
+- ✅ Compatible con Android e iOS
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## 📦 Stack Técnico
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+| Dependencia | Versión | Propósito |
+|-------------|---------|-----------|
+| react-native | 0.80.0 | Framework principal |
+| react | 19.1.0 | UI Library |
+| react-native-pdf | ^6.7.5 | Visualizador de PDF |
+| react-native-blob-util | ^0.21.2 | Manejo de archivos (dependencia de pdf) |
+| react-native-safe-area-context | ^5.4.0 | Safe areas iOS/Android |
 
-```sh
-# Using npm
-npm start
+## 🚀 Instalación
 
-# OR using Yarn
-yarn start
-```
+### Prerrequisitos
 
-## Step 2: Build and run your app
+- Node.js >= 20.17.0
+- Yarn 3.6.4
+- Xcode 15+ (para iOS)
+- Android Studio con SDK 21+ (para Android)
+- CocoaPods (para iOS)
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Pasos de Instalación
 
-### Android
+```bash
+# 1. Navegar al directorio del proyecto
+cd PDFViewerPOC
 
-```sh
-# Using npm
-npm run android
+# 2. Instalar dependencias de Node
+yarn install
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
+# 3. Para iOS: Instalar pods
+cd ios
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
 bundle exec pod install
-```
+cd ..
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+# 4. Ejecutar la aplicación
 
-```sh
-# Using npm
-npm run ios
+# Android:
+yarn android
 
-# OR using Yarn
+# iOS:
 yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Configuración Android Adicional
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+Si experimentas problemas, verifica en `android/build.gradle`:
 
-## Step 3: Modify your app
+```gradle
+buildscript {
+    ext {
+        minSdkVersion = 21  // Mínimo requerido
+        compileSdkVersion = 34
+        targetSdkVersion = 34
+    }
+}
+```
 
-Now that you have successfully run the app, let's make changes!
+## 📱 Uso del Componente
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### Ejemplo Básico - Carga desde URL
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+```tsx
+import PDFViewer from './src/components/PDFViewer';
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+const MiComponente = () => {
+  const handleBack = () => {
+    // Navegar hacia atrás
+  };
 
-## Congratulations! :tada:
+  return (
+    <PDFViewer
+      source={{ uri: 'https://ejemplo.com/documento.pdf', cache: true }}
+      onBack={handleBack}
+      title="Mi Documento LIR"
+    />
+  );
+};
+```
 
-You've successfully run and modified your React Native App. :partying_face:
+### Ejemplo - Carga desde Base64
 
-### Now what?
+```tsx
+<PDFViewer
+  source={{ base64: 'JVBERi0xLjQK...' }}
+  onBack={handleBack}
+  title="Documento CPM"
+/>
+```
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## 🔧 Props del Componente PDFViewer
 
-# Troubleshooting
+| Prop | Tipo | Requerido | Descripción |
+|------|------|-----------|-------------|
+| `source` | `PDFSource` | ✅ | Fuente del PDF (uri o base64) |
+| `onBack` | `() => void` | ✅ | Callback al presionar "Volver" |
+| `title` | `string` | ❌ | Título mostrado en el header |
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+### Tipo PDFSource
 
-# Learn More
+```typescript
+interface PDFSource {
+  uri?: string;      // URL del PDF
+  base64?: string;   // Contenido en base64
+  cache?: boolean;   // Habilitar cache (solo URLs)
+}
+```
 
-To learn more about React Native, take a look at the following resources:
+## 📊 Características Soportadas
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+| Feature | Soportado | Notas |
+|---------|-----------|-------|
+| Scroll vertical | ✅ | Nativo, fluido |
+| Zoom (pinch) | ✅ | Habilitado por defecto |
+| Carga desde URL | ✅ | Con cache opcional |
+| Carga desde Base64 | ✅ | Directo en memoria |
+| PDFs protegidos | ✅ | Requiere password prop |
+| Indicador de páginas | ✅ | Muestra página actual/total |
+| Manejo de errores | ✅ | UI de fallback personalizable |
+| Indicador de carga | ✅ | Spinner mientras descarga |
+
+## ⚠️ Limitaciones Conocidas
+
+1. **Expo**: No compatible con Expo Managed Workflow (requiere eject o bare workflow)
+2. **PDFs muy grandes**: Archivos >50MB pueden experimentar lentitud
+3. **Linking nativo**: Requiere instalación de pods y configuración Android
+
+## 🗂️ Estructura del Proyecto
+
+```
+PDFViewerPOC/
+├── src/
+│   ├── components/
+│   │   ├── PDFViewer.tsx      # Componente principal del visor
+│   │   └── index.ts           # Exports
+│   ├── screens/
+│   │   └── HomeScreen.tsx     # Pantalla de demo
+│   └── types/
+│       └── pdf.ts             # Tipos TypeScript
+├── App.tsx                    # Entry point
+├── package.json
+└── README.md
+```
+
+## 🔄 Integración en Flujo "Ver LIR" / "Ver CPM"
+
+### Ejemplo de Integración con React Navigation
+
+```tsx
+// En tu stack navigator
+import { PDFViewer } from './src/components';
+
+// Screen definition
+<Stack.Screen 
+  name="PDFViewer" 
+  component={PDFViewerScreen} 
+  options={{ headerShown: false }}
+/>
+
+// PDFViewerScreen.tsx
+const PDFViewerScreen = ({ route, navigation }) => {
+  const { pdfUrl, documentTitle } = route.params;
+
+  return (
+    <PDFViewer
+      source={{ uri: pdfUrl, cache: true }}
+      onBack={() => navigation.goBack()}
+      title={documentTitle}
+    />
+  );
+};
+
+// Desde HomeScreen o cualquier otra pantalla
+const handleVerLIR = (lirUrl: string) => {
+  navigation.navigate('PDFViewer', {
+    pdfUrl: lirUrl,
+    documentTitle: 'Documento LIR',
+  });
+};
+
+const handleVerCPM = (cpmBase64: string) => {
+  navigation.navigate('PDFViewer', {
+    pdfBase64: cpmBase64,
+    documentTitle: 'Documento CPM',
+  });
+};
+```
+
+## 📋 Checklist de Evaluación
+
+- [x] Visualiza PDF embebido sin apps externas
+- [x] Soporta URL y base64
+- [x] Scroll vertical fluido
+- [x] Zoom funcional
+- [x] Navegación de retroceso
+- [x] Manejo de errores con fallback
+- [x] Compatible iOS y Android
+- [x] Bajo consumo de recursos
+- [x] Librería con soporte activo (MIT license)
+
+## 📄 Licencia
+
+MIT - Para uso interno LATAM Airlines
